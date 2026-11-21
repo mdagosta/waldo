@@ -45,19 +45,23 @@ line each, exactly as they will run. Skip a step with nothing to do, and say so.
 `SEED` and `RUNS_REPO` come from `~/.waldo/join/launch.env`.
 
 Under each commit, show what it holds: its files with `git diff --stat` and a line on what each
-change does. Then stop. The user reads the steps to understand what is about to be published;
-run nothing until they say go.
+change does. Then carry straight on to running them: the user reads the list to understand what is
+about to be published, and approves each command in Claude Code's prompt as it comes. Don't wait
+for a typed "go", and don't hand a step back for the user to run elsewhere (`/commit` included).
 
-## 4. Run steps 1-4, after the user's go
+## 4. Run the steps, each behind its approval prompt
 
 - One Bash call per step, the command byte for byte as shown: no added flags, trailers or
-  co-author lines.
+  co-author lines. A declined prompt stops the run there; ask what to change.
+- Before each step, check whether it's already done (the plan committed, the seed holding
+  `runs/<name>`, the runs repository holding it) and skip it if so, saying which.
 - Stop at the first failure and show it. Don't improvise a fix; offer one.
 - Never amend, force-push, or rebase anything but the seed's own pull.
 - After publishing, confirm the runs repository holds the plan as committed:
   `git --git-dir=<RUNS_REPO> show HEAD:runs/<name>/run.yaml | cmp - <plan directory>/run.yaml`
-- The user's go on the steps is the go for the launch too: step 5 types it into their shell tab, where
-  they can read it, press keys, and stop it. Say what the first lines should say (each identity's
+- Step 5 types the launch into their shell tab, where they can read it, press keys, and stop it.
+  `launch-in-shell.sh` only works from this Claude tab; if it says there's no shell tab, give the
+  user the launch command without it to paste into their own shell. Say what the first lines should say (each identity's
   throttle) and when the first `SAVED` should appear. Read progress from
   `~/.waldo/join/logs/<name>/launcher.log` (`hc read <shell terminal>` for the screen), and when the
   watcher ends, read the results: `measure.sh` runs by itself after the launcher. Don't poll: the
