@@ -13,3 +13,8 @@ Publish `run.yaml` as `runs/hello-python-ctl-v1/` (`/waldito hello-python-ctl-v1
 About half of hello-python-grow-v1's time, around 10 minutes.
 
 ## Results
+
+Merge `waldo-hello-python-ctl-v1-r0000-merge-804d091f6efa`, 13 minutes. Every unit's held-out loss
+rose (py-a 0.7505 -> 0.7710, py-b 0.5955 -> 0.6142, py-c 0.7032 -> 0.7269), and on the shared windows
+the merge went from v10's 0.9370 to 0.9423, against grow-v1's 0.9431. The 7-step round costs both
+about the same; see [hello-python-grow-v1](../hello-python-grow-v1/README.md#results).
