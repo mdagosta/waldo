@@ -1605,9 +1605,27 @@ class Launch:
                 line = f"retrying in {retrying[1]} ({retrying[2]}/{retrying[3]})"
             elif re.search(r"is merged; .* stops", entry):
                 line = "round done"
+            elif re.match(r"(preflight|backend)/", entry):
+                line = "starting training"  # replaces an earlier launch's last phase in the same log
         if line and round_number:
             line = f"r{int(round_number) + self.offset}{'/' + str(self.total) if self.total else ''} {line}"
         return line
+
+    def retry_reason(self, identity):
+        """Why an identity is retrying: the log line before its last `retrying in`."""
+        try:
+            tail = (self.logs / f"{identity}.log").read_text(errors="replace").replace("\r", "\n")[-4000:]
+        except OSError:
+            return ""
+        lines = [line.strip() for line in tail.splitlines() if line.strip()]
+        for index in range(len(lines) - 1, 0, -1):
+            if lines[index].startswith("retrying in "):
+                reason = lines[index - 1]
+                # "no unit was accepted" says nothing on its own; the refusal above it says why.
+                if "no unit was accepted" in reason and index > 1:
+                    reason = f"{reason}: {lines[index - 2]}"
+                return reason
+        return ""
 
     def saves(self, identity):
         try:
@@ -1646,6 +1664,7 @@ class Launch:
         A first report comes 30 seconds in, showing everything, so the heat shows right away."""
         last = {identity: ("", self.saves(identity)) for identity in self.identities}
         moved = {}  # identity: (its latest step, when it last changed, warned yet)
+        told = set()  # retry reasons already shown
         first, wait = True, 30
         while not stop.wait(wait):
             # The first report's heat is the last two minutes, not minutes from before the launch.
@@ -1660,6 +1679,10 @@ class Launch:
                 if now and (now != last[identity][0] or mark):
                     self.status(identity, heat, mark)
                     last[identity], printed = (now, count), True
+                # A retry's reason, once per distinct reason, so the same refusal from three identities shows once.
+                if "retrying in" in now and (reason := self.retry_reason(identity)) and reason not in told:
+                    self.stamp(f"{identity}: {ERROR_COLOR}{reason}{RESET_COLOR}")
+                    told.add(reason)
                 # Training whose step hasn't moved in three reports: the screen would otherwise stay quiet.
                 step, tail = self.last_step(identity)
                 seen = moved.get(identity)
