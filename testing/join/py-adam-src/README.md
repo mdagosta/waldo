@@ -24,3 +24,11 @@ About 40 minutes. Then average the three states for py-adam-carry:
 
 ## Results
 
+Merge `waldo-py-adam-src-r0000-merge-d01c427a41b9` in about 38 minutes, held-out 0.7244 (ctl-v2 0.7243).
+Each unit started from the same held-out losses as ctl-v2's, so the seeding matched; the weights did
+not match bit for bit, differing from ctl-v2's by up to 0.006, the GPU's run-to-run noise. On the 42
+shared windows this merge scores 0.9317 and ctl-v2's 0.9316: two runs of one plan land within 0.0001,
+the floor any difference between py-adam-fresh and py-adam-carry has to clear.
+
+The three saved states are 101 MB each (bf16, two per weight), averaged into
+`~/.waldo/join/local/adam/py-adam-src.safetensors`: 150 arrays.

@@ -1,0 +1,378 @@
+# py-adam-fresh: one round on py-adam-src's merge with AdamW from zero, as every round starts; py-adam-carry's control.
+kind: waldo-model-compose
+schema: 1
+interaction:
+  template: user-assistant-v1
+architecture:
+  family: decoder-transformer
+  context_tokens: 1024           # bytes; the longest post-training program is 373
+  vocabulary_size: 259
+  hidden_size: 512
+  intermediate_size: 1536
+  layers: 8
+  attention_heads: 8
+  key_value_heads: 4
+  tie_embeddings: true
+  parameter_dtype: bfloat16
+  tokenizer:
+    name: byte
+    revision: builtin-byte-schema-1
+stages:
+  - name: pretrain
+    type: pre-training
+    objective: causal-language-modeling
+    filter:
+      main_content: true
+      exclude:
+        repetitive_content: true
+        boilerplate_content: true
+      # Python, its docs and config, at any depth; ~44% of v6's bytes were Python, ~80% here.
+      # waldito data mix run.yaml --keep '*.py,*.pyi,*.pyx,*.md,*.rst,*.yaml,*.yml,*.toml,*.cfg,*.ini,requirements*.txt' --emit-filter
+      metadata:
+        source_path:
+          include:
+            - '*.py'
+            - '*/*.py'
+            - '*/*/*.py'
+            - '*/*/*/*.py'
+            - '*/*/*/*/*.py'
+            - '*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.py'
+            - '*.pyi'
+            - '*/*.pyi'
+            - '*/*/*.pyi'
+            - '*/*/*/*.pyi'
+            - '*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyi'
+            - '*.pyx'
+            - '*/*.pyx'
+            - '*/*/*.pyx'
+            - '*/*/*/*.pyx'
+            - '*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.pyx'
+            - '*.md'
+            - '*/*.md'
+            - '*/*/*.md'
+            - '*/*/*/*.md'
+            - '*/*/*/*/*.md'
+            - '*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.md'
+            - '*.rst'
+            - '*/*.rst'
+            - '*/*/*.rst'
+            - '*/*/*/*.rst'
+            - '*/*/*/*/*.rst'
+            - '*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.rst'
+            - '*.yaml'
+            - '*/*.yaml'
+            - '*/*/*.yaml'
+            - '*/*/*/*.yaml'
+            - '*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yaml'
+            - '*.yml'
+            - '*/*.yml'
+            - '*/*/*.yml'
+            - '*/*/*/*.yml'
+            - '*/*/*/*/*.yml'
+            - '*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.yml'
+            - '*.toml'
+            - '*/*.toml'
+            - '*/*/*.toml'
+            - '*/*/*/*.toml'
+            - '*/*/*/*/*.toml'
+            - '*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.toml'
+            - '*.cfg'
+            - '*/*.cfg'
+            - '*/*/*.cfg'
+            - '*/*/*/*.cfg'
+            - '*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.cfg'
+            - '*.ini'
+            - '*/*.ini'
+            - '*/*/*.ini'
+            - '*/*/*/*.ini'
+            - '*/*/*/*/*.ini'
+            - '*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*.ini'
+            - 'requirements*.txt'
+            - '*/requirements*.txt'
+            - '*/*/requirements*.txt'
+            - '*/*/*/requirements*.txt'
+            - '*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+            - '*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/requirements*.txt'
+    corpora:
+      - path: code/permissive
+    parameters:
+      profile: causal-pretrain-shuffled
+      steps: 1000               # a single-model baseline's budget; join sets each unit's
+      batch_size: 32
+      sequence_length: 1024      # 32,768 bytes per step; a 6.5M-byte round is ~199 steps
+      learning_rate: 0.0003     # v1's 0.0006 diverged in 3 of 13 units
+      warmup_steps: 20
+      checkpoint_every: 150     # 145 MB each at 8 layers; a 199-step round saves at 150 and 199
+      weight_decay: 0.1
+      evaluation_selection: lowest-sha256-v1
+      evaluation_max_records: 128  # v10's
+      evaluation_max_bytes: 4194304
+      shuffle_buffer_records: 1000000
+      shuffle_buffer_bytes: 4294967296
+join:
+  name: py-adam-fresh
+  units:  # code-m0's Python repositories, balanced by tokens (~42M each)
+    py-a:
+      [ray-project/ray, langflow-ai/langflow, fastapi/fastapi, TheAlgorithms/Python,
+       openai/whisper, hiyouga/LlamaFactory, psf/requests, D4Vinci/Scrapling,
+       abi/screenshot-to-code, jingyaogong/minimind, nvbn/thefuck, microsoft/markitdown]
+    py-b:
+      [apache/superset, apache/airflow, d2l-ai/d2l-zh, PaddlePaddle/PaddleOCR, getredash/redash,
+       pandas-dev/pandas, scrapy/scrapy, exo-explore/exo, harry0703/MoneyPrinterTurbo,
+       pallets/flask, httpie/cli, deepseek-ai/DeepSeek-V3, xai-org/grok-1]
+    py-c:
+      [home-assistant/core, mem0ai/mem0, unslothai/unsloth, vllm-project/vllm, django/django,
+       streamlit/streamlit, unclecode/crawl4ai, langchain-ai/langchain, browser-use/browser-use,
+       Aider-AI/aider, 3b1b/manim, Z4nzu/hackingtool, TauricResearch/TradingAgents,
+       xinntao/Real-ESRGAN, sherlock-project/sherlock]
+  replicas: 1                    # one identity: this tests growth, not join
+  closers: 1
+  claim_minutes: 150             # v10's
+  store: file:///Users/mdagosta/.waldo/join/local/store
+  identities:  # v6-1's store already holds the shards
+    mdagosta-v6-1:
+      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMWfbG+f18unUpWAoOlyO7B+bn3GJm6Cx1UyCU4Zb+iT
+  # py-adam-src's merge: testing/join/pin-base.sh <its published directory> run.yaml
+  base:
+    model: waldo-py-adam-src-r0000-merge-d01c427a41b9
+    url: file:///Users/mdagosta/.waldo/join/local/store/py-adam-src/mdagosta-v6-1/waldo-py-adam-src-r0000-merge-d01c427a41b9
+    model_sha256: 865dc2a9ec11bcdd529ca8845e0f71a450de96eeb57629a7ca3cee15d3801d79
+    files:
+      architecture.py: 4ab702067e866ca668560bf94aeab2e5d19c9079eb1fde14456c6551b6a6c469
+      ATTRIBUTION.md: 83d25fc78fcc954bc6d6b09d884d08e5bbfd0070598668f711abdf9891713f2b
+      BOM.json: 747f29caf49e7f10cb6b7a25a92c6911ec6724c3bce61d96bb4473873d74e260
+      chat_template.jinja: 199bb752fb2d4346abab796528b1513fe40e6c9128a208dba9271a21ae73fb8b
+      config.json: cc83abd390e529f61c7222f2999d5626c4591d946f0a7c446859c1f78a840b2c
+      EU-BOM.json: 7bd2eccedb0fa19ec18df0492dfee9134ea494b3dc7edb8bd17ff50e9220117b
+      generation_config.json: 7d0cb9f30bf9cc9b1721c17a0f83782cb3e0abf4321bd3723e27341364e738c1
+      JOIN-ROUND.json: bda1b89f2a9612b06b0b88e966f94eb6061ab2abdbd947c563d79b883c081fe5
+      LINEAGE.json: 87f1e469f120fc9fe8801c47a4cda1ff0e821018882be51fe53a5d326163fe0c
+      model.safetensors: 865dc2a9ec11bcdd529ca8845e0f71a450de96eeb57629a7ca3cee15d3801d79
+      openwaldo_tokenizer.json: 133a72f1b6c85ab774d4fd8ea81d9877ffad4b65be9cdd837c746dea11c8d20b
+      provenance-6b09c880e904a2f343ba33112ee2ee81b5fd30ab059f89d27f9d2c170a340c51.json: eff36eaf43c5e69b47fd6bea271ec6fcf43d5d94e3e24246708a6e7ad7965518
+      provenance-6d7a65375f3f726dab37a35af06cb9e2618bed2abbfedb4e953c2a9a92efb565.json: f2efaf1ef30f0461cf24cf05d49c61803903c49646472a41a657541cdb4615b7
+      provenance-9524ac51aad561ec20bcdf9eca940c70b64d8b969638e4182bff1b6ad79477cc.json: 481548fba4eca26e254bb506030244b5327f21942c8b8c1b0c614d19438d7a60
+      README.md: 260176c16f569f3e86f6b9bb919479a2a8f3eb75e55e81b392e18b5f737db293
+      special_tokens_map.json: 3f330b24e998993152a876811568d84ae615ebd9500d61dc8020a47af2b357c6
+      tokenization_openwaldo.py: 7cc1e68b4fa4c92de105f88adfbd44f9742379ace79ca26a5ea76311b2544fa1
+      tokenizer_config.json: 99a1418b0df93567555d45667cd908e721ad97f866ac33ba1d5140764f978c4d
+      TRAINING-CLOSURE.json: ea9d9e428f3468c1dcf5e0e42918d3c9ce6dbe7843ba16b10c3e312c640558df
+  rounds: {pretrain: 1, tokens_per_round: 6500000}  # one v10-sized round, ~199 steps per unit
+  gates:  # passes either way; it's here so the launcher prints the merge's held-out loss
+    - {after: pretrain, heldout_loss_at_most: 1.4, extra_rounds: 0}
+  min_steps_per_round: 150
+  replica_tolerance: 0.25
+  replica_floor: 0.01
