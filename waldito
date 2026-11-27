@@ -1694,9 +1694,22 @@ class Launch:
             if not printed and rows and max(row[4] for row in rows) > 0:
                 self.stamp(heat)  # a fan is news even when no phase changed
 
+    def identity_config(self, identity):
+        """An identity's own waldo config: join runs under it and hands it to its workers as their live
+        config, so the thermostat's gpu.throttle there reaches them. A copy of the user's to start, as join makes."""
+        config = pathlib.Path.home() / ".waldo" / "join" / identity / "waldo-config.json"
+        if not config.exists():
+            env = {key: value for key, value in os.environ.items() if key != "WALDO_CONFIG"}
+            shown = subprocess.run([self.waldo, "--json", "config", "show"], env=env, stdout=subprocess.PIPE, text=True)
+            source = pathlib.Path(json.loads(shown.stdout)["path"]) if shown.returncode == 0 else None
+            if source and source.exists():
+                config.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, config)
+        return config
+
     def configure(self, identity, key, value):
         """`waldo config set` in an identity's own config, which its running workers re-read."""
-        config = pathlib.Path.home() / ".waldo" / "join" / identity / "waldo-config.json"
+        config = self.identity_config(identity)
         # A broken binary mid-run mustn't kill the thermostat thread; the next round's check stops the run.
         try:
             result = subprocess.run([self.waldo, "config", "set", key, value],
@@ -1799,7 +1812,9 @@ class Launch:
             email = self.setting("JOIN_EMAIL") or f"{identity}@waldo.invalid"
             say(f"starting {identity} (throttle {share:.4f}) -> {self.logs / f'{identity}.log'}")
             # The governor: training never goes past this share, whatever gpu.throttle says.
-            env = {**os.environ, "WALDO_GPU_THROTTLE": f"{share:.4f}"}
+            # WALDO_CONFIG: without it join hands workers the user's config as their live one, and the
+            # thermostat's gpu.throttle, in the identity's, never reaches them.
+            env = {**os.environ, "WALDO_GPU_THROTTLE": f"{share:.4f}", "WALDO_CONFIG": str(self.identity_config(identity))}
             modes = ["random"] if "random" in faults else [fault.split("=", 1)[1] for fault in faults if fault.startswith(identity + "=")]
             if modes:
                 say(f"  {identity} injects faults: {' '.join(modes)}")
