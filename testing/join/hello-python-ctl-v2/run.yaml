@@ -338,17 +338,13 @@ join:
        streamlit/streamlit, unclecode/crawl4ai, langchain-ai/langchain, browser-use/browser-use,
        Aider-AI/aider, 3b1b/manim, Z4nzu/hackingtool, TauricResearch/TradingAgents,
        xinntao/Real-ESRGAN, sherlock-project/sherlock]
-  replicas: 2
-  closers: 2
+  replicas: 1                    # one identity: this tests growth, not join
+  closers: 1
   claim_minutes: 150             # v10's
   store: file:///Users/mdagosta/.waldo/join/local/store
-  identities:  # v6's; their stores already hold the shards
+  identities:  # v6-1's store already holds the shards
     mdagosta-v6-1:
       key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMWfbG+f18unUpWAoOlyO7B+bn3GJm6Cx1UyCU4Zb+iT
-    mdagosta-v6-2:
-      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAet+TgxylPozTYWQj8N4mRZweeuCPEw5yyiSbFtG6Cq
-    mdagosta-v6-3:
-      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILuwx/5b74m4RAldUXI1Hgxq3Jp95UcTFGJii2h+hBdb
   # v10's last merge: testing/join/pin-base.sh <its published directory> run.yaml
   base:
     model: waldo-hello-python-v10-r0011-merge-f0398167086c
