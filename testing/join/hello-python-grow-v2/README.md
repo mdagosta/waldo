@@ -41,5 +41,4 @@ On the 42 shared windows: v10 r0011 0.9370, the grown model before training 0.93
 
 - A full round with a 20-step warmup gets past the fresh optimizer's jolt that cost grow-v1 0.006, and
   ends slightly below where it started.
-- Whether 16 layers beat 8 needs [hello-python-ctl-v2](../hello-python-ctl-v2/README.md)'s number on the
-  same windows.
+- They don't: [hello-python-ctl-v2](../hello-python-ctl-v2/README.md)'s same round at 8 layers reaches 0.9316.
