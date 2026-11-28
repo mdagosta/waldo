@@ -167,3 +167,7 @@ onto it.
   every unit's sources readable. A launch should never train a round it can't close.
 - launch: when `runs/<name>` isn't in the runs repository, say "not published yet" and print the
   copy and publish lines (all four files for a gated plan), not the JOIN_IDENTITY_PREFIX hint.
+- launcher status: a long phase ("scoring py-b-mdagosta-v6-1-4c3726301368") pushes the throttle
+  columns out of line; cut the phase to its column width.
+- launcher summary: with one replica, each unit's loss after the round prints `None`
+  (hello-python-ctl-v2); show the one replica's held-out loss.
