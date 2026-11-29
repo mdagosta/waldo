@@ -12,7 +12,7 @@ ADR 0030 and ADR 0079 each get a short addendum.
 
 ## Verification
 
-`gofmt -l .` is empty, and `./testing/all.sh` passes on macOS arm64 at 2dcc4c6; the real MLX and Linux-only suites skip, so `--evaluate-only` runs against a stub backend here.
+`gofmt -l .` is empty, and `./testing/all.sh` passes on macOS arm64 at df0f376; the real MLX and Linux-only suites skip, so `--evaluate-only` runs against a stub backend here.
 
 Known limit: older WALDO versions reject a compose that sets either new field, and can't read a model trained with one.
 

@@ -3,6 +3,50 @@
 Work found while running joins on one Mac, newest first. WALDITO.md is the network plan; this is
 the backlog. Each item says where it would land.
 
+## Answer gmk's reviews, #41 first (waldo-dev container, 2026-11-28)
+
+Code moves to the waldo-dev container; the Mac plans, reviews, pushes, and runs MLX.
+
+- #41 lineage: his last code finding is fixed (2026-11-06 re-review: "no remaining implementation
+  defect"). Still CHANGES_REQUESTED, only for the maintainer's call on ADR 0084. Ask him for it.
+- #42 model-merge (11-26): `openMergeSource` must check payload ranges as a set like `Inspect`
+  (start at 0, no overlap or gap, end at payload length); one shared helper; adversarial tests.
+- #47 evaluation (11-21): validate the evaluate-only observation: not simulated, finite metrics,
+  zero steps/tokens, one step-0 evaluation, no artifacts/checkpoints/selection/consumption; tests.
+- #49 join-utils (11-21): `config.Load`/`Save` validate `training.checkpoint_minutes` (> 0, finite)
+  and `gpu.throttle` (0 or [0.01, 1]); CLI setter reuses it. Maintainer call: runtime identity
+  without interpreter directories.
+- #48 model-join (11-26): `Plan.check` refuses NaN/Inf and negatives for replica_tolerance,
+  replica_floor, claim_minutes (> 0 after default), heldout_loss_at_most; table tests.
+- #46 corpus-slices: no defect; needs his acceptance of ADR 0086.
+
+Status 2026-11-29: #42 (17d22af), #47 (df0f376), #49 (b9e7e1d, with bias_correction) are pushed with
+bodies updated; #46 is squashed to 99b1062. #48 is held, waiting for feedback: its fix is 418357e on
+the Mac and in waldo-dev, while the fork still has 60f7c63. Before pushing it, decide whether to
+squash #42, then restack model-join onto the squashed corpus-slices (and model-merge), run all.sh,
+push, and update prs/48 (hash, counts). main moved to 76e69a2; every branch still merges cleanly.
+
+Then restack model-growth, which branches from model-merge 6da3f9e.
+
+## Grow a model into join, then a long Python run (model-growth, parked 2026-11-28)
+
+`waldo model grow` is built: compose `base.grow: {model, layers, seed}`, commit 09ba0c4 on branch
+`model-growth` (Mac worktree `waldo-model-growth`, off model-merge 6da3f9e; not pushed anywhere,
+not in waldo-dev yet: `/git-push waldo-dev model-growth`). ADR 0091. Grown origins live in
+`<model.root>/.grows/<sha of GROWTH.json>` with LINEAGE.json holding the parent's history, so
+join's history checks pass without grow-exp's bypass. Verified on v10 r0011: 8 -> 16 layers
+identical logits (loss 0.937014), composed and trained 6 MLX steps, 508 lineage docs, no gaps.
+Go tests pass; `testing/all.sh` not run yet.
+
+Next, in order:
+1. Merge model-growth into the join stack so a plan's base can be a grown model; check join's
+   planBase accepts it. Retire waldo-grow-exp (local only, never pushed).
+2. Long Python plan: the 16-layer grown v10 on code/stack-v2-edu-python (waldo-index branch
+   stack-v2-edu-python, 4eb07e3: 35 shards, 8.6G tokens; must be pushed for others to verify),
+   `bias_correction: true` (join-utils a4acbcb), units by slice filter, run in chunks.
+3. ADR 0090 optimizer-state carry (waldo-model-join, untracked): trainer in join-utils, handover
+   in model-join. Measured ~30% more gain per round (see waldito py-adam-* READMEs).
+
 ## Retire join's training closure for the lineage history (join-local)
 
 join-local-b's ADR 0090 (2026-11-04) publishes `TRAINING-CLOSURE.json` and `provenance-<sha256>.json`

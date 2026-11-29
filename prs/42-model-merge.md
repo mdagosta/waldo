@@ -1,6 +1,6 @@
 Models fine-tuned from the same starting weights can be averaged into one, a simple way to combine what each learned. This lets a compose do that, and keeps the merged model traceable to the models that went into it. Distributed training (#48) uses it to combine each round's work.
 
-**Stacked:** these PRs merge in order: #41, #42, #46, #47, #49, then #48. This sits on #41, whose one commit shows here until it merges; please review the other 15. #48 builds on this.
+**Stacked:** these PRs merge in order: #41, #42, #46, #47, #49, then #48. This sits on #41, whose one commit shows here until it merges; please review the other 17. #48 builds on this.
 
 ## What changed
 
@@ -20,7 +20,7 @@ ADR 0085 has the details. Start reading at `internal/model/merge.go`.
 
 ## Verification
 
-`gofmt -l .` is empty, and `./testing/all.sh` passes on macOS arm64 at f52349a; the real MLX and Linux-only suites skip.
+`gofmt -l .` is empty, and `./testing/all.sh` passes on macOS arm64 at 17d22af; the real MLX and Linux-only suites skip.
 
 Known limit: as with #41, older WALDO versions can't read a merged model or anything built on one.
 
