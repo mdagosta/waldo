@@ -1,7 +1,7 @@
 # waldito network plan
 
 Goal: pretrain open code models on waldo-indexed data with many small machines, every
-contribution verified and attributed, with no server or coordinator of its own.
+contribution verified and attributed, with no server or coordinator anyone has to trust.
 
 ## What exists (2026-09-29)
 
@@ -10,6 +10,60 @@ build: 3 contributors x 3 replicas, 4 pretrain + 10 post-train rounds, merged ev
 free-rider rejected in round 2 (28% worse on the verifier's probe). Result: 371/374 held-out and
 217/220 out-of-distribution, matching one model trained on all the data (367/374, 211/220) at
 equal sequential steps.
+
+## Relay: records through a GitHub App (plan, 2026-12-01)
+
+`waldo model join` is on upstream main (openwaldo/waldo#48, merged 2026-12-01). What's missing is
+a way for many people to write records without the PR flood that got `mdagosta-bot` flagged on
+2026-10-22. The plan: a GitHub App, and a small relay that holds its key. It replaces the record
+PRs, the verifier Action and the automation account below.
+
+- **Why an App.** It has its own rate limit per installation (5,000+ calls an hour), it's GitHub's
+  sanctioned way to automate, and its commits are `waldo-join[bot]`'s, so nobody's contribution
+  graph fills up with records.
+- **Why a relay.** An App acts with a private key, which can't be handed to contributors. The
+  relay is the one place that holds it.
+- **Contributors** read the runs repo with plain git (no API limits) and send signed claims and
+  records to the relay over HTTPS: `waldo model join --relay https://mdagosta.com/waldo ...`.
+  Identity stays the signing key in the plan, so no GitHub account is needed. Weights still go to
+  the contributor's Hugging Face account.
+- **The relay** checks what the Action was going to: each record matches the identity it names,
+  its signature verifies against the plan's key, it sits under an existing run's `rounds/`, and its
+  round is still open. Claims and leases live in its database, not in git: no commit per claim,
+  expiry by the relay's clock. Accepted records are committed to the runs repo as the App, batched
+  (about one commit a minute). Branch protection lets only the App push to `main`.
+- **Trust.** The relay can't forge a record, since records are signed; it can only delay or drop
+  them. Every reader re-checks every signature (join already does), anyone can run another relay,
+  and the repo is still the whole record. Provenance is unchanged.
+- **UI**, at the same address: a page per run (rounds, units, who's training what, accepted and
+  dropped replicas, loss by round), a join page with the command to copy, and enrollment: paste a
+  public key, the run's organizer approves, and the relay opens the plan PR adding the identity.
+  Read-only first.
+
+| piece | home |
+| --- | --- |
+| relay and UI | mdagosta.com/waldo, on the same web infra as codebug.com; easy to move |
+| GitHub App | registered under the mdagosta account; no webhook needed |
+| relay code | `mdagosta/waldo-join`, open source, Apache 2.0 like waldo |
+| runs | `mdagosta/waldo-builds` (maybe renamed `waldo-join-runs`); other organizers make their own and install the App |
+
+- Code and runs stay in separate repos: the App writes the runs repo, so it must not be able to
+  write the relay's own code, and thousands of bot commits stay out of the code repo.
+- A community service run by mdagosta, not openwaldo's, to start. If openwaldo wants it later,
+  the code repo and the App both transfer to an org, and an openwaldo runs repo only needs the App
+  installed. Upstream needs one small change, `--relay` on `waldo model join` (with an ADR), once
+  the spike works.
+
+Next:
+1. Spike: register a test App, install it on a scratch runs repo, and have a minimal relay verify
+   one signed record and commit it.
+2. `--relay` in join (in waldo-dev), claims through the relay.
+3. Batched commits, the run page, enrollment.
+4. A round with 3-5 real people (milestone 2).
+
+Open: a relay that goes down mid-round (join waits and retries; does a plain-PR path stay as a
+fallback?), and Hugging Face storage brokered by the relay later, for contributors without an
+account.
 
 ## Runs repo: one directory per training run
 
@@ -85,6 +139,8 @@ dropped in round 1. Next: the GitHub and Hugging Face paths below.
 
 ### Records arrive as pull requests
 
+Superseded by the relay (above); kept as the design it replaces.
+
 - The runs repo is public; contributors need no write access. `join` commits each record to the
   contributor's fork and opens a PR (`gh`). A PR is a transaction id: opened, checked, merged,
   branch deleted, all unattended. The commit on `main` and its signed file are the record.
@@ -104,7 +160,9 @@ dropped in round 1. Next: the GitHub and Hugging Face paths below.
 - Batching records per PR would cut PR count but delay visibility, which unit assignment needs;
   left out until volume requires it.
 
-### Automation account (next to set up)
+### Automation account
+
+Superseded by the relay's GitHub App (above). `mdagosta-bot` was flagged on 2026-10-22.
 
 `python-basics-v1` opened 129 PRs from the organizer's own account, and every PR plus every
 merged commit authored with a linked email lands on that account's contribution graph. Records
@@ -142,7 +200,9 @@ should come from a machine account instead: GitHub allows one per person, for au
   optional audit window), keeping only merges. Records keep every hash, so attribution
   survives; only re-checking an old replica's bytes is lost. Cuts storage ~99% at milestone 4.
 
-### Claims: nobody does the same work twice (next to build)
+### Claims: nobody does the same work twice
+
+Built in join as claim records in git; the relay moves claims into its database (above). The slot rules below still apply.
 
 Today two identities that both see a free unit both train it, and every joiner that sees a full
 round closes it; only the first record lands. Claims make the repo a lock on the work itself.
