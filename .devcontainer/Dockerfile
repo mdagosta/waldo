@@ -67,12 +67,13 @@ RUN chmod 755 /usr/local/bin/waldo-entrypoint
 USER ${USERNAME}
 # CPU PyTorch, so waldo's Linux-only PyTorch lifecycle (testing/e2e/model-pytorch.sh) and the FP64
 # conformance check run here; there's no GPU, so MLX, CUDA and TorchTitan tests skip. The wheel is the
-# official CPU build, pinned by URL and SHA-256; numpy pinned. Both at least two weeks old when chosen.
-# In the image, not a volume: a rebuild resets anything installed by hand.
+# official CPU build, pinned by URL and SHA-256; numpy pinned. uv, pinned, runs waldo-join's scripts.
+# All at least two weeks old when chosen. In the image, not a volume: a rebuild resets anything installed by hand.
 ARG TORCH_WHEEL=https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_aarch64.whl
 ARG TORCH_SHA256=75941d429aaf4450bcd364345d7677e2d54aad45b38fbfcb1c0552450a6e9c40
 RUN python3 -m venv /home/${USERNAME}/.venv \
-    && /home/${USERNAME}/.venv/bin/pip install --no-cache-dir "torch @ ${TORCH_WHEEL}#sha256=${TORCH_SHA256}" numpy==2.5.4 \
+    && /home/${USERNAME}/.venv/bin/pip install --no-cache-dir "torch @ ${TORCH_WHEEL}#sha256=${TORCH_SHA256}" numpy==2.5.4 uv==0.13.0 \
+    && /home/${USERNAME}/.venv/bin/uv --version \
     && /home/${USERNAME}/.venv/bin/python3 -c 'import torch; assert torch.tensor([1.0]).sum().item() == 1.0; print("torch", torch.__version__)'
 RUN curl -fsSL https://claude.ai/install.sh | bash
 # herdr's server, so herdr on the Mac can attach to agents running here. --version fails the build if

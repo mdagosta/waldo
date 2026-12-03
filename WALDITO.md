@@ -23,15 +23,20 @@ PRs, the verifier Action and the automation account below.
   graph fills up with records.
 - **Why a relay.** An App acts with a private key, which can't be handed to contributors. The
   relay is the one place that holds it.
-- **Contributors** read the runs repo with plain git (no API limits) and send signed claims and
-  records to the relay over HTTPS: `waldo model join --relay https://mdagosta.com/waldo ...`.
-  Identity stays the signing key in the plan, so no GitHub account is needed. Weights still go to
-  the contributor's Hugging Face account.
-- **The relay** checks what the Action was going to: each record matches the identity it names,
-  its signature verifies against the plan's key, it sits under an existing run's `rounds/`, and its
-  round is still open. Claims and leases live in its database, not in git: no commit per claim,
-  expiry by the relay's clock. Accepted records are committed to the runs repo as the App, batched
-  (about one commit a minute). Branch protection lets only the App push to `main`.
+- **Contributors** run `waldo model join` as it is: it reads the runs repo with plain git (no API
+  limits), commits each signed record in its clone, and pushes. One line of git config sends that
+  push to the relay through a git remote helper, `git-remote-relay` from waldo-join:
+  `git config --global url."relay::https://mdagosta.com/waldo/".pushInsteadOf https://github.com/mdagosta/waldo-builds`.
+  No change to waldo, nothing for gmk. Identity stays the signing key in the plan, so no GitHub
+  account is needed. Weights still go to the contributor's Hugging Face account.
+- **The relay** checks what the Action was going to: each record's path is its place in an
+  existing run, its identity is in the run file with the key that signed it, and nothing is there
+  yet. It answers at once (201 accepted, 409 taken, 422 refused), so a claim settles in one HTTP
+  call; accepted records wait in its database and go to the runs repo as the App in batches of
+  at most one commit a minute (GitHub allows ~500 content requests an hour, 3 per commit). A 409
+  commits the waiting batch first, so the loser's pull shows the winner. Claims stay commits, so
+  join's state logic is unchanged. The relay reads from its own git clone; the App's API calls go
+  only to commits. Branch protection lets only the App push to `main`.
 - **Trust.** The relay can't forge a record, since records are signed; it can only delay or drop
   them. Every reader re-checks every signature (join already does), anyone can run another relay,
   and the repo is still the whole record. Provenance is unchanged.
@@ -51,15 +56,20 @@ PRs, the verifier Action and the automation account below.
   write the relay's own code, and thousands of bot commits stay out of the code repo.
 - A community service run by mdagosta, not openwaldo's, to start. If openwaldo wants it later,
   the code repo and the App both transfer to an org, and an openwaldo runs repo only needs the App
-  installed. Upstream needs one small change, `--relay` on `waldo model join` (with an ADR), once
-  the spike works.
+  installed. The design is in waldo-join's own ADRs: 0001 the relay and App, 0002 the remote
+  helper.
 
-Next:
-1. Spike: register a test App, install it on a scratch runs repo, and have a minimal relay verify
-   one signed record and commit it.
-2. `--relay` in join (in waldo-dev), claims through the relay.
-3. Batched commits, the run page, enrollment.
-4. A round with 3-5 real people (milestone 2).
+Spike done 2026-12-02: the App is the real `waldo-join` (installed on waldo-builds only, contents
+write), and a stand-in relay committed alice's signed record to `runs/relay-spike-v1` as
+`waldo-join[bot]`, Verified (waldo-builds e310cf0); a tampered record and a duplicate were refused,
+and a plain git clone re-verifies it. Code: mdagosta/waldo-join 7a785d0.
+
+Next, built in waldo-dev:
+1. `git-remote-relay`.
+2. The relay accepts claims and answers 409 for a taken path.
+3. Batching, with the relay's own clone and database.
+4. An end-to-end join with two identities through a local relay, then the run page and enrollment.
+5. A round with 3-5 real people (milestone 2).
 
 Open: a relay that goes down mid-round (join waits and retries; does a plain-PR path stay as a
 fallback?), and Hugging Face storage brokered by the relay later, for contributors without an
