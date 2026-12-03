@@ -22,6 +22,26 @@ from the vet of 2179b90; none matters while the relay listens on 127.0.0.1 with 
 - **`.git` on a clone URL** makes every push a 404: the helper should drop it from the relay URL.
 - **PyYAML reads `yes`, `0123` or a date** differently from join's Go YAML: parse names as strings.
 - **The helper prints the relay's error as given:** strip newlines so it can't forge `ok`.
+- **The README still says `git config --global …pushInsteadOf`:** waldo-join routes per process
+  (`GIT_CONFIG_*`), so no contributor should touch global git config; drop it from the README.
+- **A newcomer whose Python already has MLX gets "no training runtime"** (bob in a fresh HOME,
+  2026-12-03): with no uv-managed Python, `uv run --with mlx` picks Homebrew's 3.14, finds mlx in it
+  ("Base environment satisfies requirements"), builds no env and puts nothing on PATH, so waldo's probe
+  hits /usr/bin/python3. waldo-join should put that interpreter's bin on PATH, or force an env.
+- **A fresh home has no index** and waldo-join stops at "waldo isn't ready … .waldo/index: no such
+  file": run `waldo index pull` for the newcomer (it sets up the managed checkout) or say to.
+- **waldo-join's YAML subset reads a flow list on the line after its key as `{}`** (relay-live-v1's
+  `units:` style). Harmless today (waldo-join doesn't use units; waldo reads the file), wrong if it ever does.
+- **A closer's merge reads "Error: the runs repo did not accept this merge"** through the relay
+  (py-hello-live-1, bob, 2026-12-03), then lands on waldo-join's retry. Likely join's push loop: the
+  helper never says ok, so pull --rebase sees its own still-queued claims as displaced and stands down.
+  Harmless but alarming; make the helper's accepted-but-queued case not look like a loss.
+- **waldo-join's own lines (get ready, store sync, thermostat) go only to the terminal;** the
+  log at `~/.waldo/join/logs/<identity>.log` holds only join's output. Write both to the log.
+- **The thermostat throttles a cool Mac** (bob, py-hello-live-1): 0.17 -> 0.04 at 39-40C with the fan
+  at 0, then climbs back 0.01 a minute; its first line already said 0.17 against a 0.25 budget. It also
+  took macmon readings of 6C as real. Check the target temperature, drop impossible readings. Two
+  identities on one Mac run two thermostats on the same reading (alice cut 0.23 -> 0.11 at 45C too).
 - **Joining mid-run restarts the run** (records pin the run file, identities included): runs in
   segments chained by `base:`, sign-ups for the next one (ADR 0003); upstream later, identities
   outside the pin.
