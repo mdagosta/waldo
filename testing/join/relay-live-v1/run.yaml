@@ -1,0 +1,93 @@
+# relay-live-v1: py-hello-smoke with every record sent through the waldo-join relay and committed by its
+# GitHub App: one short round of fine-tuning on python-basics-v4-p10 from py-hello-waldo-v11's final merge.
+kind: waldo-model-compose
+schema: 1
+interaction:
+  template: user-assistant-v1
+architecture:
+  family: decoder-transformer
+  context_tokens: 1024           # bytes; the longest post-training program is 400
+  vocabulary_size: 259
+  hidden_size: 512
+  intermediate_size: 1536
+  layers: 8
+  attention_heads: 8
+  key_value_heads: 4
+  tie_embeddings: true
+  parameter_dtype: bfloat16
+  tokenizer:
+    name: byte
+    revision: builtin-byte-schema-1
+stages:
+  - name: sft
+    type: fine-tuning
+    objective: assistant-response-modeling
+    conversation:
+      template: user-assistant-v1
+      supervised_roles: [assistant]
+    corpora:
+      - path: /Users/mdagosta/.waldo/waldito/index-local/post-train/sft/python-basics-v4-p10
+    parameters:
+      profile: causal-pretrain-shuffled
+      epochs: 1
+      batch_size: 16
+      sequence_length: 1024
+      learning_rate: 0.0001
+      weight_decay: 0.05
+      evaluation_fraction: 0.05
+join:
+  name: relay-live-v1
+  units:  # fine-tuning reads only the names: each unit takes its third of the SFT records
+    py-a:
+      [ray-project/ray, langflow-ai/langflow, fastapi/fastapi, TheAlgorithms/Python,
+       openai/whisper, hiyouga/LlamaFactory, psf/requests, D4Vinci/Scrapling,
+       abi/screenshot-to-code, jingyaogong/minimind, nvbn/thefuck, microsoft/markitdown]
+    py-b:
+      [apache/superset, apache/airflow, d2l-ai/d2l-zh, PaddlePaddle/PaddleOCR, getredash/redash,
+       pandas-dev/pandas, scrapy/scrapy, exo-explore/exo, harry0703/MoneyPrinterTurbo,
+       pallets/flask, httpie/cli, deepseek-ai/DeepSeek-V3, xai-org/grok-1]
+    py-c:
+      [home-assistant/core, mem0ai/mem0, unslothai/unsloth, vllm-project/vllm, django/django,
+       streamlit/streamlit, unclecode/crawl4ai, langchain-ai/langchain, browser-use/browser-use,
+       Aider-AI/aider, 3b1b/manim, Z4nzu/hackingtool, TauricResearch/TradingAgents,
+       xinntao/Real-ESRGAN, sherlock-project/sherlock]
+  replicas: 2
+  closers: 2
+  claim_minutes: 30              # a unit is a handful of steps
+  store: file:///Users/mdagosta/.waldo/join/local/store
+  identities:  # v6's, whose stores already hold the base
+    mdagosta-v6-1:
+      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMWfbG+f18unUpWAoOlyO7B+bn3GJm6Cx1UyCU4Zb+iT
+    mdagosta-v6-2:
+      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAet+TgxylPozTYWQj8N4mRZweeuCPEw5yyiSbFtG6Cq
+    mdagosta-v6-3:
+      key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILuwx/5b74m4RAldUXI1Hgxq3Jp95UcTFGJii2h+hBdb
+  # py-hello-waldo-v11's final merge: testing/join/pin-base.sh <its published directory> run.yaml
+  base:
+    model: waldo-py-hello-waldo-v11-r0002-merge-627cdf94bb60
+    url: file:///Users/mdagosta/.waldo/join/local/store/py-hello-waldo-v11/mdagosta-v6-2/waldo-py-hello-waldo-v11-r0002-merge-627cdf94bb60
+    model_sha256: 1a1bc964c8e8e3f05157053917f7b6dad4ed3debfa23672fbeb308966dc3016f
+    files:
+      architecture.py: 4ab702067e866ca668560bf94aeab2e5d19c9079eb1fde14456c6551b6a6c469
+      ATTRIBUTION.md: eac41769760d3238225f8b04be67f508c9b8ea563c2bb2489e898eca5a016da4
+      BOM.json: 4cdd43a1899cde4cb22da2d2356e25454c723937fc6f48c9185445da9d68cd94
+      chat_template.jinja: 199bb752fb2d4346abab796528b1513fe40e6c9128a208dba9271a21ae73fb8b
+      config.json: cc83abd390e529f61c7222f2999d5626c4591d946f0a7c446859c1f78a840b2c
+      EU-BOM.json: 766eb721874ee1dc4b3da6e328ac75641b8ef0cd5b6f2ec880d4fabf22cdb827
+      GATE-REPORT.json: ba8152b6d55893d5eafd83ab358792fa04147f8e7962538694ae2ddb96595c12
+      generation_config.json: 7d0cb9f30bf9cc9b1721c17a0f83782cb3e0abf4321bd3723e27341364e738c1
+      JOIN-ROUND.json: b5098ea226639de2d8cd5c417d6a1ff1ee6d623230755dfd81c65a0a76a087af
+      LINEAGE.json: 9519545096f0da5ba35e1074aefa14cdf912b76cb476786f99ff4ec130dbaf4e
+      model.safetensors: 1a1bc964c8e8e3f05157053917f7b6dad4ed3debfa23672fbeb308966dc3016f
+      openwaldo_tokenizer.json: 133a72f1b6c85ab774d4fd8ea81d9877ffad4b65be9cdd837c746dea11c8d20b
+      provenance-12a79f6c4c99e65f2b241e27adc3d5c6b77664b7966b22729903972b060cd7d6.json: 3d2d3e22b24826312e5b21d367a9036ae64f34118eedb1299de81fe9220ff97b
+      provenance-66219843cb4612d642cfdaad8fc64e53424dcb542d1b534eda986dc2e1465705.json: 913949a2e5cbaf1845be56a017aeec18cefc12c02eaab8ff4814f9142fbccc1d
+      provenance-c8bbd5cdba041af01722f10acf6ea1ab33b6d79670c25e7c03b8ff2f91529f31.json: 2f6733b10680c9753c0e1148daa8295f87122b58b1b9f3c33ee1821be978081c
+      README.md: 260176c16f569f3e86f6b9bb919479a2a8f3eb75e55e81b392e18b5f737db293
+      special_tokens_map.json: 3f330b24e998993152a876811568d84ae615ebd9500d61dc8020a47af2b357c6
+      tokenization_openwaldo.py: 7cc1e68b4fa4c92de105f88adfbd44f9742379ace79ca26a5ea76311b2544fa1
+      tokenizer_config.json: 99a1418b0df93567555d45667cd908e721ad97f866ac33ba1d5140764f978c4d
+      TRAINING-CLOSURE.json: 8219029d95656e07d3a47c989a384d88097c8dd2c4d2653387fa4bc2de3a1cac
+  rounds: {posttrain: 1, epochs_per_round: 1}
+  replica_tolerance: 0.25
+  replica_floor: 0.01

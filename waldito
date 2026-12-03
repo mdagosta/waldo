@@ -1366,6 +1366,18 @@ def launch_settings():
     return settings
 
 
+def runs_file(repo, path):
+    """`git show` of path at the runs repo's HEAD: a local repo in place, a URL (GitHub's) by a shallow fetch."""
+    quiet = dict(stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    if pathlib.Path(repo).expanduser().is_dir():
+        return subprocess.run(["git", f"--git-dir={repo}", "show", f"HEAD:{path}"], **quiet)
+    import tempfile
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["git", "init", "-q", "--bare", scratch], **quiet)
+        subprocess.run(["git", f"--git-dir={scratch}", "fetch", "-q", "--depth", "1", repo, "HEAD"], **quiet)
+        return subprocess.run(["git", f"--git-dir={scratch}", "show", f"FETCH_HEAD:{path}"], **quiet)
+
+
 def waldo_broken(waldo):
     """Why this waldo binary can't run, or "" when `waldo --help` works. An interrupted build leaves
     a 0-byte file that's newer than every commit and fails only when something runs it."""
@@ -1445,7 +1457,7 @@ def cmd_check_plan(args):
         check("plan", "✗", f"{directory / 'run.yaml'} doesn't read as a join plan: {exc}")
         join, name = None, None
     if join:
-        published = quiet("git", f"--git-dir={settings.get('RUNS_REPO', '')}", "show", f"HEAD:runs/{name}/run.yaml")
+        published = runs_file(settings.get("RUNS_REPO", ""), f"runs/{name}/run.yaml")
         if name != directory.name:
             check("name", "✗", f"join.name {name} isn't the directory's name, {directory.name}")
         elif published.returncode:
@@ -1528,8 +1540,7 @@ class Launch:
             error("set RUNS_REPO and WALDO, an executable waldo with `model join`, in ~/.waldo/join/launch.env")
             sys.exit(1)
         import yaml
-        shown = subprocess.run(["git", f"--git-dir={self.repo}", "show", f"HEAD:{self.run_dir}/run.yaml"],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        shown = runs_file(self.repo, f"{self.run_dir}/run.yaml")
         self.plan = yaml.safe_load(shown.stdout) if shown.returncode == 0 else {}
         join = self.plan.get("join") or {}
         self.identities = list(join.get("identities") or {})
