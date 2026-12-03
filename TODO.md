@@ -3,6 +3,29 @@
 Work found while running joins on one Mac, newest first. WALDITO.md is the network plan; this is
 the backlog. Each item says where it would land.
 
+## Before the relay goes public (waldo-join, found 2026-12-02)
+
+relay-live-v1 ran clean through the App (16 records, 7 Verified commits, 4 claim races). These are
+from the vet of 2179b90; none matters while the relay listens on 127.0.0.1 with our own keys.
+
+- **Rotate the App key.** `~/.waldo/relay/spike.pem` lived on the Mac and in session files: make a
+  fresh key on the mdagosta.com server, delete the old one in the App's settings, keep a 1Password backup.
+- **Paths that differ only by case** (`claims/U00-1.yaml` beside `u00-1.yaml`): a valid identity can
+  jam every Mac clone's pull. Refuse a path that case-folds onto another in the repo or the queue.
+- **`\d` takes non-ASCII digits** (`round-٠٠٠٠`), in relay.py and git-remote-relay: use `[0-9]`.
+- **One slow client blocks everyone:** `ThreadingHTTPServer` and a handler timeout, or a buffering proxy.
+- **A 409 commits at once,** skipping the interval and the backoff: rate-limit those flushes too.
+- **One bad batch stalls the queue** while re-sends keep getting 201: cap a batch, split a failing one.
+- **Fetch before the path check** lets junk POSTs cost a GitHub fetch under the lock; check first.
+- **Malformed bodies:** a bad Content-Length drops the connection; non-string fields get 503, not 400.
+- **The relay's state dir** doesn't check its clone is the same repo as `--url`: refuse a mismatch.
+- **`.git` on a clone URL** makes every push a 404: the helper should drop it from the relay URL.
+- **PyYAML reads `yes`, `0123` or a date** differently from join's Go YAML: parse names as strings.
+- **The helper prints the relay's error as given:** strip newlines so it can't forge `ok`.
+- **Joining mid-run restarts the run** (records pin the run file, identities included): runs in
+  segments chained by `base:`, sign-ups for the next one (ADR 0003); upstream later, identities
+  outside the pin.
+
 ## Upstream: #41-#48 landed; #49 is the one open PR (2026-12-01)
 
 gmk merged #48 as it was on 2026-12-01 (main 4504189), bringing #41, #42, #46 and #47 with it; he

@@ -9,7 +9,7 @@ App. The three identities run at once, so they race for claims. It checks the re
 
 Publish the plan over SSH yourself (the relay refuses run files), start the relay as the App, then:
 
-    RUNS_REPO=https://github.com/mdagosta/waldo-join-runs JOIN_EMAIL= \
+    RUNS_REPO=https://github.com/mdagosta/waldo-join-runs JOIN_EMAIL=relay-live@waldo.invalid ROUNDS=1 \
       GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.relay::http://127.0.0.1:8787/.pushInsteadOf \
       GIT_CONFIG_VALUE_0=https://github.com/mdagosta/waldo-join-runs PATH=~/src/openwaldo/waldo-join:$PATH \
       UV_OFFLINE=1 SAVE_MINUTES=10 caffeinate -s ~/src/openwaldo/waldo-waldito/waldito relay-live-v1
