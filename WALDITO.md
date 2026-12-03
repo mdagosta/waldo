@@ -26,7 +26,7 @@ PRs, the verifier Action and the automation account below.
 - **Contributors** run `waldo model join` as it is: it reads the runs repo with plain git (no API
   limits), commits each signed record in its clone, and pushes. One line of git config sends that
   push to the relay through a git remote helper, `git-remote-relay` from waldo-join:
-  `git config --global url."relay::https://mdagosta.com/waldo/".pushInsteadOf https://github.com/mdagosta/waldo-builds`.
+  `git config --global url."relay::https://mdagosta.com/waldo/".pushInsteadOf https://github.com/mdagosta/waldo-join-runs`.
   No change to waldo, nothing for gmk. Identity stays the signing key in the plan, so no GitHub
   account is needed. Weights still go to the contributor's Hugging Face account.
 - **The relay** checks what the Action was going to: each record's path is its place in an
@@ -50,7 +50,7 @@ PRs, the verifier Action and the automation account below.
 | relay and UI | mdagosta.com/waldo, on the same web infra as codebug.com; easy to move |
 | GitHub App | registered under the mdagosta account; no webhook needed |
 | relay code | `mdagosta/waldo-join`, open source, Apache 2.0 like waldo |
-| runs | `mdagosta/waldo-builds` (maybe renamed `waldo-join-runs`); other organizers make their own and install the App |
+| runs | `mdagosta/waldo-join-runs` (renamed from `waldo-builds` 2026-12-02; GitHub redirects the old name); other organizers make their own and install the App |
 
 - Code and runs stay in separate repos: the App writes the runs repo, so it must not be able to
   write the relay's own code, and thousands of bot commits stay out of the code repo.
@@ -59,9 +59,9 @@ PRs, the verifier Action and the automation account below.
   installed. The design is in waldo-join's own ADRs: 0001 the relay and App, 0002 the remote
   helper.
 
-Spike done 2026-12-02: the App is the real `waldo-join` (installed on waldo-builds only, contents
+Spike done 2026-12-02: the App is the real `waldo-join` (installed on waldo-join-runs only, contents
 write), and a stand-in relay committed alice's signed record to `runs/relay-spike-v1` as
-`waldo-join[bot]`, Verified (waldo-builds e310cf0); a tampered record and a duplicate were refused,
+`waldo-join[bot]`, Verified (waldo-join-runs e310cf0); a tampered record and a duplicate were refused,
 and a plain git clone re-verifies it. Code: mdagosta/waldo-join 7a785d0.
 
 Next, built in waldo-dev:
@@ -77,9 +77,9 @@ account.
 
 ## Runs repo: one directory per training run
 
-Code and run history live in separate repos. The testbed is `mdagosta/waldo-builds`
+Code and run history live in separate repos. The testbed is `mdagosta/waldo-join-runs`
 (code stays on `mdagosta/waldo` `md/waldito`); an official home could later be
-`openwaldo/waldo-builds`.
+`openwaldo/waldo-join-runs`.
 
 ```
 runs/py-ts-go-v1/
@@ -103,7 +103,7 @@ runs/py-ts-go-v1/
 A contributor installs waldo, logs in to GitHub and Hugging Face once, and runs:
 
 ```
-waldito join https://github.com/mdagosta/waldo-builds runs/py-ts-go-v1
+waldito join https://github.com/mdagosta/waldo-join-runs runs/py-ts-go-v1
 ```
 
 (later `waldo model join`, same arguments)
