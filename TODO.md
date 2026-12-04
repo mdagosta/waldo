@@ -42,6 +42,9 @@ from the vet of 2179b90; none matters while the relay listens on 127.0.0.1 with 
   at 0, then climbs back 0.01 a minute; its first line already said 0.17 against a 0.25 budget. It also
   took macmon readings of 6C as real. Check the target temperature, drop impossible readings. Two
   identities on one Mac run two thermostats on the same reading (alice cut 0.23 -> 0.11 at 45C too).
+- **Train only on AC power.** Before each pass, check `pmset -g ps` ("Now drawing from 'AC Power'");
+  on battery start no pass, say "on battery; waiting for power" once, recheck each minute, hold the
+  thermostat. A running pass finishes. A Mac with no battery reports AC. `caffeinate -s` needs AC too.
 - **Joining mid-run restarts the run** (records pin the run file, identities included): runs in
   segments chained by `base:`, sign-ups for the next one (ADR 0003); upstream later, identities
   outside the pin.
