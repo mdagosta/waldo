@@ -46,6 +46,34 @@ from the vet of 2179b90; none matters while the relay listens on 127.0.0.1 with 
   segments chained by `base:`, sign-ups for the next one (ADR 0003); upstream later, identities
   outside the pin.
 
+## waldo-join, after the UI live check (2026-12-04)
+
+- **The thermostat's rule (waldo-join ADR 0005, proposed):** cut when the fan comes on (above its
+  rest speed, not above 0: a Mac mini's spins at idle), learn that temperature as the ceiling, in
+  memory per process; hold at the ceiling; climb below it, slower near it; HOT halves even with the
+  fan at rest (a MacBook Air has none). Build it once the per-minute `thermostat:` log lines from
+  overnight runs give the default ceiling, margins, HOT and climb steps.
+- **ADR 0004, segments roll themselves:** signed join requests, the relay writing the next
+  segment under a signed series plan (the hand-back's "Next pass"). Write the ADR, then build.
+- **Corpora reach contributors (finding 7d):** run files name absolute paths in the organizer's
+  index; a real second machine has none. The managed index, or the store by BOM. Before the relay
+  goes public.
+- **A narrow screen cuts the merged line's loss change;** wrap merged lines instead, if it bites.
+- **Trim pass once feature complete:** refine the UI and vet waldo-join back down to size.
+
+## Metrics from waldo-join clients to the relay (decided 2026-12-04)
+
+- **Signed, not HMAC:** each POST signed with the identity's ssh key under its own namespace
+  (`waldo-join-metrics`), checked against the segment's keys as package uploads are. No shared
+  secret, since the relay isn't trusted with one.
+- **What:** thermostat readings and steps (CPU/GPU C, watts, fan rpm or n/a, throttle), Mac model
+  (`hw.model`), macOS version, pass and unit timings, error counts. Across machines, it answers
+  where each Mac's fan comes on (waldo-join ADR 0005).
+- **Nothing identifying:** no hostname, username, home paths or raw log lines (the log is full of
+  `/Users/<name>` paths); an allowlist of fields, built for the purpose.
+- **Kept in the relay's database, not the runs repo:** metrics aren't provenance.
+- **The relay moves to Postgres** (a managed database is at hand), from SQLite's queue and segments.
+
 ## Upstream: #41-#48 landed; #49 is the one open PR (2026-12-01)
 
 gmk merged #48 as it was on 2026-12-01 (main 4504189), bringing #41, #42, #46 and #47 with it; he
