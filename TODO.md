@@ -54,7 +54,10 @@ from the vet of 2179b90; none matters while the relay listens on 127.0.0.1 with 
   fan at rest (a MacBook Air has none). Build it once the per-minute `thermostat:` log lines from
   overnight runs give the default ceiling, margins, HOT and climb steps.
 - **ADR 0004, segments roll themselves:** signed join requests, the relay writing the next
-  segment under a signed series plan (the hand-back's "Next pass"). Write the ADR, then build.
+  segment under a signed series plan, every reader re-deriving it. Drafted; build after the Mac's
+  self-update test. Open, for later:
+  - identities carry forward; drop idle ones over time (after N segments without a record?);
+  - whether the organizer is a key of its own or one of the series' identities.
 - **Corpora reach contributors (finding 7d):** run files name absolute paths in the organizer's
   index; a real second machine has none. The managed index, or the store by BOM. Before the relay
   goes public.
